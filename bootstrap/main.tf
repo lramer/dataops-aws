@@ -5,7 +5,7 @@ provider "aws" {
 
 resource "aws_s3_bucket" "terraform_state" {
   bucket_prefix = "dataops-terraform-state-"
-
+  force_destroy = false
   tags = {
     Project     = "dataops-aws"
     Environment = "bootstrap"
