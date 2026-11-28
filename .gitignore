@@ -28,3 +28,14 @@ __pycache__/
 # VS Code
 .vscode/
 tfplan
+# Planes Terraform sin extension
+tfplan
+tfplan.*
+
+# Archivos locales de Flink y LocalStack
+checkpoints/
+.localstack/
+localstack-data/
+
+# Evidencias temporales
+.evidence-tmp/

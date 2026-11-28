@@ -11,7 +11,7 @@ output "terraform_state_bucket_arn" {
 
 output "aws_region" {
   description = "Region AWS utilizada para bootstrap"
-  value       = "us-east-2"
+  value       = var.aws_region
 }
 
 output "terraform_locks_table_name" {

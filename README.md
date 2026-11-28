@@ -1,71 +1,104 @@
-# DataOps con Terraform y AWS
+# DataOps AWS - Pre-entrega 1
 
-## Pre-entrega 1
-Infraestructura Base con Entorno de Desarrollo e IAM Core.
+## Infraestructura Base con Entorno de Desarrollo e IAM Core
 
-## 1. Objetivo
+### 1. Objetivo
 
-Implementar una arquitectura base de datos en AWS
-mediante Infrastructure as Code (IaC), aplicando
-principios de gobernanza, seguridad, modularizacion,
-minimo privilegio y control de costos.
+Implementar la infraestructura base de una plataforma de datos
+mediante Infrastructure as Code (IaC), utilizando Terraform
+y LocalStack como entorno de emulacion de AWS.
 
-## 2. Tecnologias
+El proyecto contempla:
 
-- Terraform
-- Amazon Web Services (AWS)
-- AWS CLI
-- Amazon S3
-- Amazon DynamoDB
-- Amazon VPC
-- AWS IAM
-- Git y GitHub
-- Visual Studio Code
-- WSL2 / Ubuntu
+- Backend remoto de Terraform en S3.
+- State locking mediante DynamoDB.
+- Infraestructura modular y parametrizable.
+- VPC con subredes privadas en distintas zonas de disponibilidad.
+- Gateway Endpoint para acceso a S3.
+- Roles y politicas IAM de minimo privilegio.
+- Entorno de desarrollo reproducible.
 
-## 3. Estructura del proyecto
+### 2. Tecnologias utilizadas
 
-    dataops-aws/
-    ├── bootstrap/
-    ├── environments/
-    │   └── dev/
-    ├── modules/
-    │   ├── network/
-    │   └── iam/
-    ├── docs/
-    │   └── evidencias/
-    ├── .gitignore
-    └── README.md
+| Tecnologia | Version utilizada |
+|---|---|
+| WSL | 2 |
+| Ubuntu | Entorno Linux |
+| Docker | 29.9.3 |
+| Docker Compose | 5.7.0 |
+| Terraform | 1.17.2 |
+| AWS Provider | 6.73.0 |
+| Python | 3.14.4 |
+| Terraform Local | 0.27.0 |
+| AWS CLI | 2.42.1 |
+| LocalStack | 2026.11.1 |
+| Git | Control de versiones |
 
-## 4. Arquitectura
+### 3. Estructura del proyecto
 
-Region: us-east-2 (Ohio).
+```text
+dataops-aws/
+├── bootstrap/
+│   ├── main.tf
+│   ├── variables.tf
+│   ├── outputs.tf
+│   └── versions.tf
+├── environments/
+│   └── dev/
+│       ├── backend.tf
+│       ├── main.tf
+│       ├── variables.tf
+│       ├── outputs.tf
+│       └── versions.tf
+├── modules/
+│   ├── network/
+│   │   ├── main.tf
+│   │   ├── variables.tf
+│   │   └── outputs.tf
+│   └── iam/
+│       ├── main.tf
+│       ├── variables.tf
+│       ├── outputs.tf
+│       └── versions.tf
+├── docker-compose.yml
+├── PLAN_OUTPUT.md
+├── README.md
+└── .gitignore
+```
+
+### 4. Arquitectura
 
 ```mermaid
 flowchart TD
-    TF[Terraform CLI]
+    TF[Terraform Local]
 
-    subgraph Bootstrap
-        STATE[S3 Remote State]
-        LOCK[DynamoDB Locking]
-    end
-
-    subgraph DEV
-        subgraph VPC["VPC 10.20.0.0/16"]
-            A["Subnet privada A - 10.20.1.0/24"]
-            B["Subnet privada B - 10.20.2.0/24"]
-            RT[Tabla de rutas privada]
-            EP[Gateway Endpoint S3]
-            A --- RT
-            B --- RT
-            RT --> EP
+    subgraph LS[LocalStack - us-east-1]
+        subgraph BOOT[Bootstrap]
+            STATE[S3 - Terraform State]
+            LOCK[DynamoDB - State Locking]
         end
-        DATA[S3 Datos DEV]
-        IAM[IAM Role ETL]
-        POLICY[Politica de lectura S3]
-        IAM --> POLICY
-        POLICY -. Permisos .-> DATA
-        EP --> DATA
+
+        subgraph DEV[Entorno DEV]
+            subgraph VPC[VPC 10.20.0.0/16]
+                SA[Subred privada A - us-east-1a]
+                SB[Subred privada B - us-east-1b]
+                RT[Tabla de rutas privada]
+                EP[S3 Gateway Endpoint]
+
+                SA --> RT
+                SB --> RT
+                RT --> EP
+            end
+
+            DATA[S3 - Datos]
+            ETL[IAM - Rol ETL]
+            AUDIT[IAM - Rol Auditor]
+
+            EP --> DATA
+            ETL -. Lectura y escritura .-> DATA
+            AUDIT -. Solo lectura .-> DATA
+            AUDIT -. Consultas .-> VPC
+        end
     end
 
     TF --> STATE
@@ -73,163 +106,328 @@ flowchart TD
     TF --> DEV
 ```
 
-## 5. Backend remoto y gobernanza
+### 5. Backend remoto y gobernanza
 
-- Estado remoto de Terraform almacenado en S3.
-- Versionado habilitado.
-- Cifrado SSE-S3 mediante AES256.
-- Bloqueo de acceso publico.
-- DynamoDB con clave primaria LockID.
-- Facturacion DynamoDB PAY_PER_REQUEST.
-- Locking nativo S3 mediante use_lockfile.
+El modulo bootstrap crea los recursos necesarios para
+administrar el estado remoto de Terraform.
 
-Se conserva DynamoDB por requerimiento del curso,
-aunque su configuracion como mecanismo de locking
-se encuentra deprecada en Terraform.
-
-## 6. Infraestructura de red
-
-- VPC: 10.20.0.0/16.
-- Subnet privada A: 10.20.1.0/24.
-- Subnet privada B: 10.20.2.0/24.
-- Zonas de disponibilidad: us-east-2a y us-east-2b.
-- Asignacion automatica de IP publica deshabilitada.
-- Tabla de rutas privada.
-- Gateway Endpoint para Amazon S3.
-- Sin NAT Gateway ni Internet Gateway.
-
-## 7. IAM Core
-
-Rol: dataops-dev-etl-role.
-
-Politica: dataops-dev-etl-s3-read.
-
-Relacion de confianza: glue.amazonaws.com.
-
-Permisos concedidos:
-
-- s3:GetObject sobre objetos del bucket DEV.
-- s3:ListBucket sobre el bucket DEV.
-
-La politica no concede permisos de escritura,
-eliminacion ni acceso al estado de Terraform.
-
-AWS Glue no fue desplegado en esta etapa.
-
-## 8. Validaciones realizadas
-
-| Validacion | Resultado |
+| Componente | Configuracion |
 |---|---|
-| Despliegue Bootstrap | 5 recursos administrados |
-| Despliegue DEV | 14 recursos administrados |
-| Estado remoto S3 | Validado |
-| Seguridad de ambos buckets | Validada |
-| Configuracion DynamoDB | Validada |
-| Historial S3 Lockfile | Validado |
-| VPC y subredes | Validadas |
-| Tabla de rutas | Validada |
-| Gateway Endpoint | Configuracion validada |
-| Simulacion aislada IAM | 6 de 6 pruebas exitosas |
-| Idempotencia Terraform | No changes - Exit code 0 |
+| Bucket S3 | dataops-terraform-state |
+| Region | us-east-1 |
+| Cifrado | AES256 |
+| Versionado | Habilitado |
+| Acceso publico | Bloqueado |
+| Tabla DynamoDB | dataops-terraform-locks |
+| Clave primaria | LockID |
+| Tipo de clave | String |
+| State DEV | environments/dev/terraform.tfstate |
 
-### Limitaciones identificadas
+El estado de bootstrap se administra localmente.
 
-La simulacion del rol IAM devolvio explicitDeny
-con AllowedByOrganizations=false.
+El estado del entorno DEV se almacena en S3 y utiliza
+DynamoDB como mecanismo de state locking.
 
-La simulacion aislada de la politica personalizada
-confirmo los seis resultados esperados.
+### 6. Infraestructura de red
 
-No se verificaron permisos efectivos desde Glue,
-ni conectividad real desde las subredes privadas.
+| Componente | Configuracion |
+|---|---|
+| VPC | 10.20.0.0/16 |
+| Subred privada A | 10.20.1.0/24 |
+| Subred privada B | 10.20.2.0/24 |
+| Zona A | us-east-1a |
+| Zona B | us-east-1b |
+| IP publica automatica | Deshabilitada |
+| Internet Gateway | No implementado |
+| NAT Gateway | No implementado |
+| VPC Endpoint | Gateway para S3 |
 
-Se verifico el historial de adquisicion y liberacion
-del lockfile S3, pero no se realizo una prueba
-de concurrencia entre multiples usuarios ni una
-verificacion independiente del bloqueo DynamoDB.
+Las dos subredes se encuentran asociadas a una tabla
+de rutas privada que permite el acceso a S3 mediante
+un Gateway Endpoint, sin una ruta de salida a Internet.
 
-## 9. Despliegue
+### 7. IAM Core
 
-### Bootstrap
+Se implementan dos roles con responsabilidades diferenciadas.
 
-    cd bootstrap
-    terraform init
-    terraform validate
-    terraform plan -out=tfplan
-    terraform apply tfplan
-    terraform output
+#### Rol de procesamiento ETL
 
-### Entorno DEV
+Nombre: dataops-dev-etl-role
 
-Desde la raiz del proyecto:
+Permisos:
 
-    cd environments/dev
+- s3:GetObject
+- s3:PutObject
+- s3:ListBucket
 
-Inicializar el backend reemplazando NOMBRE_BUCKET
-por el valor obtenido del output del bootstrap.
+El acceso a objetos se restringe al recurso:
 
-    terraform init -reconfigure \
-      -backend-config="bucket=NOMBRE_BUCKET" \
-      -backend-config="key=environments/dev/terraform.tfstate" \
-      -backend-config="region=us-east-2" \
-      -backend-config="dynamodb_table=dataops-terraform-locks" \
-      -backend-config="use_lockfile=true" \
-      -backend-config="encrypt=true"
+```text
+arn:aws:s3:::dataops-dev-data/streaming/*
+```
 
-    terraform validate
-    terraform plan -out=tfplan
-    terraform apply tfplan
+La operacion ListBucket se restringe mediante una
+condicion s3:prefix sobre streaming/*.
 
-Revisar siempre el plan antes de aplicar.
+El rol contempla su futura utilizacion por AWS Lambda.
 
-## 10. Control de costos
+#### Rol de auditoria
 
-- Despliegue manual y controlado.
-- Presupuesto AWS con alerta de USD 0.01.
-- Sin instancias EC2 ni servicios ETL desplegados.
-- Sin NAT Gateway.
-- DynamoDB bajo demanda.
-- Eliminacion controlada al finalizar las pruebas.
+Nombre: dataops-dev-audit-role
 
-Las alertas de presupuesto no bloquean consumos.
-No se garantiza un costo total de cero.
+Permisos de lectura:
 
-## 11. Evidencias
+- s3:GetObject
+- s3:ListBucket
+- ec2:DescribeVpcs
+- ec2:DescribeSubnets
+- ec2:DescribeRouteTables
+- ec2:DescribeVpcEndpoints
 
-Las capturas de pantalla de las validaciones
-se encuentran en:
+No se conceden permisos de escritura o eliminacion.
 
-[Documentacion de evidencias](docs/evidencias/)
+Las operaciones EC2 Describe seleccionadas requieren
+Resource "*" debido a que no admiten restricciones
+por ARN individual.
 
-## 12. Destruccion de infraestructura
+### 8. Parametrizacion
 
-Orden obligatorio:
+La configuracion utiliza variables tipadas y descriptas
+para facilitar la reutilizacion de los modulos.
 
-1. Verificar que el bucket DEV no contenga objetos
-   ni versiones que deban conservarse.
-2. Generar y revisar el plan de destruccion DEV.
-3. Aplicar el plan de destruccion DEV.
-4. Verificar que no queden recursos DEV administrados.
-5. Respaldar el estado final si corresponde.
-6. Vaciar el bucket de estado remoto, incluyendo
-   versiones y marcadores de eliminacion.
-7. Generar y revisar el plan de destruccion Bootstrap.
-8. Aplicar el plan de destruccion Bootstrap.
-9. Verificar la eliminacion de recursos en AWS.
+| Variable | Valor DEV |
+|---|---|
+| environment | dev |
+| aws_region | us-east-1 |
+| vpc_cidr | 10.20.0.0/16 |
+| private_subnet_cidrs | 10.20.1.0/24, 10.20.2.0/24 |
+| availability_zones | us-east-1a, us-east-1b |
+| data_bucket_name | dataops-dev-data |
+| data_prefix | streaming/ |
 
-No eliminar el backend remoto antes de destruir DEV.
+Los valores se definen en environments/dev/variables.tf
+y se transmiten a los modulos Network e IAM.
 
-## 13. Seguridad del repositorio
+Los modulos pueden reutilizarse para futuros entornos
+sin modificar su implementacion interna.
 
-No publicar:
+### 9. Requisitos previos
 
-- Archivos terraform.tfstate.
-- Backups de estado.
-- Credenciales AWS.
-- Archivos .env.
-- Archivos .tfvars.
-- Planes de Terraform.
-- Directorios .terraform.
+- Docker y Docker Compose.
+- Terraform compatible con versions.tf.
+- Python y pip.
+- AWS CLI.
+- Git.
+- Cuenta y token de autenticacion de LocalStack.
 
-Los archivos .terraform.lock.hcl se conservan
-para garantizar la reproducibilidad de dependencias.
+No se requiere una cuenta de AWS real.
+
+### 10. Preparacion del entorno local
+
+#### 10.1. Clonar el repositorio
+
+```bash
+git clone https://github.com/lramer/dataops-aws.git
+cd dataops-aws
+git switch fix/pre-entrega-1
+```
+
+#### 10.2. Preparar el entorno virtual
+
+```bash
+python3 -m venv ~/.venvs/dataops
+source ~/.venvs/dataops/bin/activate
+
+python -m pip install --upgrade pip
+python -m pip install terraform-local==0.27.0
+```
+
+#### 10.3. Configurar credenciales locales
+
+```bash
+unset AWS_PROFILE AWS_DEFAULT_PROFILE
+unset AWS_SESSION_TOKEN AWS_SECURITY_TOKEN
+unset AWS_ROLE_ARN AWS_WEB_IDENTITY_TOKEN_FILE
+
+export AWS_ACCESS_KEY_ID=test
+export AWS_SECRET_ACCESS_KEY=test
+export AWS_DEFAULT_REGION=us-east-1
+export AWS_REGION=us-east-1
+export AWS_ENDPOINT_URL=http://localhost:4566
+export AWS_EC2_METADATA_DISABLED=true
+export AWS_PAGER=""
+```
+
+Las credenciales utilizadas son ficticias y corresponden
+exclusivamente al entorno emulado.
+
+#### 10.4. Configurar el token de LocalStack
+
+```bash
+read -rsp "Ingresar token de LocalStack: " LOCALSTACK_AUTH_TOKEN
+echo
+export LOCALSTACK_AUTH_TOKEN
+```
+
+El token no debe almacenarse en el repositorio.
+
+#### 10.5. Iniciar LocalStack
+
+```bash
+docker compose up -d localstack
+
+docker compose ps
+
+curl -s http://localhost:4566/_localstack/health
+```
+
+Se utiliza el archivo Docker Compose proporcionado
+en la consigna.
+
+Para esta entrega solo es necesario iniciar LocalStack.
+
+#### 10.6. Verificar la conexion local
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    sts get-caller-identity
+```
+
+La cuenta emulada esperada es 000000000000.
+
+### 11. Despliegue de la infraestructura
+
+#### 11.1. Bootstrap
+
+Desde la raiz del repositorio:
+
+```bash
+cd bootstrap
+
+tflocal init
+tflocal validate
+tflocal plan -out=tfplan
+tflocal apply tfplan
+tflocal output
+```
+
+Resultado obtenido:
+
+```text
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+```
+
+#### 11.2. Entorno DEV
+
+Una vez finalizado Bootstrap:
+
+```bash
+cd ../environments/dev
+
+tflocal init -reconfigure
+tflocal validate
+tflocal plan -out=tfplan
+tflocal apply tfplan
+tflocal output
+```
+
+Resultado obtenido:
+
+```text
+Apply complete! Resources: 17 added, 0 changed, 0 destroyed.
+```
+
+### 12. Verificaciones
+
+#### Estado remoto
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    s3 ls s3://dataops-terraform-state/ --recursive
+```
+
+#### Tabla DynamoDB
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    dynamodb describe-table \
+    --table-name dataops-terraform-locks
+```
+
+#### Gateway Endpoint
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    ec2 describe-vpc-endpoints
+```
+
+#### Subredes
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    ec2 describe-subnets
+```
+
+#### Politica IAM ETL
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    iam get-policy-version \
+    --policy-arn arn:aws:iam::000000000000:policy/dataops-dev-etl-s3 \
+    --version-id v1
+```
+
+#### Politica IAM Auditor
+
+```bash
+aws --endpoint-url=http://localhost:4566 \
+    iam get-policy-version \
+    --policy-arn arn:aws:iam::000000000000:policy/dataops-dev-audit-read \
+    --version-id v1
+```
+
+### 13. Resultados y evidencias
+
+| Componente | Recursos creados |
+|---|---:|
+| Bootstrap | 5 |
+| Network | 7 |
+| IAM | 6 |
+| S3 Datos | 4 |
+| Total | 22 |
+
+Las salidas reales de los comandos de Terraform y AWS CLI
+se encuentran disponibles en:
+
+[PLAN_OUTPUT.md](PLAN_OUTPUT.md)
+
+### 14. Seguridad y control de versiones
+
+El archivo .gitignore excluye:
+
+- Archivos de estado de Terraform.
+- Planes de ejecucion.
+- Directorios de trabajo de Terraform.
+- Archivos de credenciales.
+- Archivos de variables locales.
+- Evidencias temporales.
+
+Los archivos de bloqueo de dependencias
+.terraform.lock.hcl se conservan en el repositorio.
+
+### 15. Observaciones tecnicas
+
+- Se utiliza tflocal por requerimiento de la consigna.
+- Se mantiene DynamoDB como mecanismo de state locking.
+- Ambas herramientas o configuraciones presentan advertencias de deprecacion que no impidieron el despliegue.
+- El registro MD5 de DynamoDB confirma el registro de integridad del estado remoto.
+- Se verificaron las politicas IAM desplegadas.
+- Las verificaciones corresponden a un entorno emulado y no a infraestructura AWS real.
+- LocalStack no tiene persistencia configurada.
+
+La configuracion Docker Compose conserva los puertos
+definidos en la consigna. Se recomienda utilizarla
+exclusivamente en un entorno de laboratorio confiable.
+
+Se debe mantener LocalStack en ejecucion durante las
+pruebas para evitar la perdida de los recursos emulados.
