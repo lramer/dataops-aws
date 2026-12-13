@@ -1,0 +1,22 @@
+{
+    "StreamDescriptionSummary": {
+        "StreamName": "dataops-dev-stream",
+        "StreamARN": "arn:aws:kinesis:us-east-1:000000000000:stream/dataops-dev-stream",
+        "StreamStatus": "ACTIVE",
+        "StreamModeDetails": {
+            "StreamMode": "PROVISIONED"
+        },
+        "RetentionPeriodHours": 24,
+        "StreamCreationTimestamp": "2026-12-13T14:07:40.434000+00:00",
+        "EnhancedMonitoring": [
+            {
+                "ShardLevelMetrics": []
+            }
+        ],
+        "EncryptionType": "KMS",
+        "KeyId": "alias/aws/kinesis",
+        "OpenShardCount": 2,
+        "ConsumerCount": 0,
+        "MaxRecordSizeInKiB": 1024
+    }
+}

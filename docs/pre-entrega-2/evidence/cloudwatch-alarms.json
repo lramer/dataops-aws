@@ -1,0 +1,65 @@
+{
+    "MetricAlarms": [
+        {
+            "AlarmName": "dataops-dev-write_throttling",
+            "AlarmArn": "arn:aws:cloudwatch:us-east-1:000000000000:alarm:dataops-dev-write_throttling",
+            "AlarmDescription": "Registros de escritura limitados en Kinesis",
+            "AlarmConfigurationUpdatedTimestamp": "2026-12-13T15:07:22.166060+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [],
+            "AlarmActions": [],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: no datapoints were received for 1 period and 1 missing datapoint was treated as [NonBreaching].",
+            "StateReasonData": "{\"version\": \"1.0\", \"queryDate\": \"2026-12-13T15:07:22+0000\", \"period\": 60, \"recentDatapoints\": [], \"threshold\": 0.0, \"statistic\": \"Sum\", \"startDate\": \"2026-12-13T15:07:22+0000\"}",
+            "StateUpdatedTimestamp": "2026-12-13T15:07:22.252255+00:00",
+            "MetricName": "WriteProvisionedThroughputExceeded",
+            "Namespace": "AWS/Kinesis",
+            "Statistic": "Sum",
+            "Dimensions": [
+                {
+                    "Name": "StreamName",
+                    "Value": "dataops-dev-stream"
+                }
+            ],
+            "Period": 60,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 0.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-12-13T15:07:22.252238+00:00"
+        },
+        {
+            "AlarmName": "dataops-dev-read_throttling",
+            "AlarmArn": "arn:aws:cloudwatch:us-east-1:000000000000:alarm:dataops-dev-read_throttling",
+            "AlarmDescription": "Solicitudes de lectura limitadas en Kinesis",
+            "AlarmConfigurationUpdatedTimestamp": "2026-12-13T15:07:22.202834+00:00",
+            "ActionsEnabled": true,
+            "OKActions": [],
+            "AlarmActions": [],
+            "InsufficientDataActions": [],
+            "StateValue": "OK",
+            "StateReason": "Threshold Crossed: no datapoints were received for 1 period and 1 missing datapoint was treated as [NonBreaching].",
+            "StateReasonData": "{\"version\": \"1.0\", \"queryDate\": \"2026-12-13T15:07:22+0000\", \"period\": 60, \"recentDatapoints\": [], \"threshold\": 0.0, \"statistic\": \"Sum\", \"startDate\": \"2026-12-13T15:07:22+0000\"}",
+            "StateUpdatedTimestamp": "2026-12-13T15:07:22.300244+00:00",
+            "MetricName": "ReadProvisionedThroughputExceeded",
+            "Namespace": "AWS/Kinesis",
+            "Statistic": "Sum",
+            "Dimensions": [
+                {
+                    "Name": "StreamName",
+                    "Value": "dataops-dev-stream"
+                }
+            ],
+            "Period": 60,
+            "EvaluationPeriods": 1,
+            "DatapointsToAlarm": 1,
+            "Threshold": 0.0,
+            "ComparisonOperator": "GreaterThanThreshold",
+            "TreatMissingData": "notBreaching",
+            "StateTransitionedTimestamp": "2026-12-13T15:07:22.300231+00:00"
+        }
+    ],
+    "CompositeAlarms": []
+}

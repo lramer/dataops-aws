@@ -1,0 +1,27 @@
+test_retry_limit (test_producer.TestProducer.test_retry_limit) ... ok
+test_selective_retry (test_producer.TestProducer.test_selective_retry) ... ok
+test_successful_batch (test_producer.TestProducer.test_successful_batch) ... ok
+test_unique_partition_keys (test_producer.TestProducer.test_unique_partition_keys) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.005s
+
+OK
+Intento 1: enviando 1 registros
+Fallos informados por Kinesis: 1
+Reintentando 1 registros en 1 segundos
+Intento 2: enviando 1 registros
+Fallos informados por Kinesis: 1
+Reintentando 1 registros en 2 segundos
+Intento 3: enviando 1 registros
+Fallos informados por Kinesis: 1
+Reintentando 1 registros en 4 segundos
+Intento 4: enviando 1 registros
+Fallos informados por Kinesis: 1
+Intento 1: enviando 2 registros
+Fallos informados por Kinesis: 1
+Reintentando 1 registros en 1 segundos
+Intento 2: enviando 1 registros
+Fallos informados por Kinesis: 0
+Intento 1: enviando 2 registros
+Fallos informados por Kinesis: 0

@@ -1,0 +1,32 @@
+{
+    "execution_id": "7c020e11-4e9e-4e7a-ad03-65a4d354136a",
+    "expected_records": 100,
+    "matched_unique_records": 100,
+    "missing_records": 0,
+    "duplicate_ids": 0,
+    "duplicate_extra_records": 0,
+    "invalid_json": 0,
+    "invalid_schema": 0,
+    "other_records": 1,
+    "files_read": 3,
+    "completeness_percentage": 100.0,
+    "missing_transaction_ids": [],
+    "duplicates": {},
+    "file_details": [
+        {
+            "key": "ingesta/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/2026/12/13/14/dataops-dev-firehose-2026-12-13-14-51-38-99f8f1ea-16a6-4b1b-ba5b-6a454dfdb653",
+            "size_bytes": 109,
+            "matched_records": 0
+        },
+        {
+            "key": "ingesta/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/2026/12/13/15/dataops-dev-firehose-2026-12-13-15-22-08-22dc7576-133c-48eb-a614-ab689bc6f01f",
+            "size_bytes": 12316,
+            "matched_records": 61
+        },
+        {
+            "key": "ingesta/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/2026/12/13/15/dataops-dev-firehose-2026-12-13-15-22-08-e8e1d5db-ca49-48b6-80c8-5954d9a92d74",
+            "size_bytes": 7876,
+            "matched_records": 39
+        }
+    ]
+}

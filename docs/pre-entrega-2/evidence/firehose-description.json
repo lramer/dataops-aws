@@ -1,0 +1,71 @@
+{
+    "DeliveryStreamDescription": {
+        "DeliveryStreamName": "dataops-dev-firehose",
+        "DeliveryStreamARN": "arn:aws:firehose:us-east-1:000000000000:deliverystream/dataops-dev-firehose",
+        "DeliveryStreamStatus": "ACTIVE",
+        "DeliveryStreamType": "KinesisStreamAsSource",
+        "VersionId": "1",
+        "CreateTimestamp": "2026-12-13T14:47:57.756823+00:00",
+        "Source": {
+            "KinesisStreamSourceDescription": {
+                "KinesisStreamARN": "arn:aws:kinesis:us-east-1:000000000000:stream/dataops-dev-stream",
+                "RoleARN": "arn:aws:iam::000000000000:role/dataops-dev-firehose-role",
+                "DeliveryStartTimestamp": "2026-12-13T14:47:57.756841+00:00"
+            }
+        },
+        "Destinations": [
+            {
+                "DestinationId": "22426513",
+                "S3DestinationDescription": {
+                    "RoleARN": "arn:aws:iam::000000000000:role/dataops-dev-firehose-role",
+                    "BucketARN": "arn:aws:s3:::dataops-dev-data",
+                    "Prefix": "ingesta/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/",
+                    "ErrorOutputPrefix": "errores/!{firehose:error-output-type}/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/",
+                    "BufferingHints": {
+                        "SizeInMBs": 5,
+                        "IntervalInSeconds": 60
+                    },
+                    "CompressionFormat": "UNCOMPRESSED",
+                    "EncryptionConfiguration": {
+                        "NoEncryptionConfig": "NoEncryption"
+                    },
+                    "CloudWatchLoggingOptions": {
+                        "Enabled": true,
+                        "LogGroupName": "/aws/kinesisfirehose/dataops-dev-firehose",
+                        "LogStreamName": "S3Delivery"
+                    }
+                },
+                "ExtendedS3DestinationDescription": {
+                    "RoleARN": "arn:aws:iam::000000000000:role/dataops-dev-firehose-role",
+                    "BucketARN": "arn:aws:s3:::dataops-dev-data",
+                    "Prefix": "ingesta/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/hour=!{timestamp:HH}/",
+                    "ErrorOutputPrefix": "errores/!{firehose:error-output-type}/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/",
+                    "BufferingHints": {
+                        "SizeInMBs": 5,
+                        "IntervalInSeconds": 60
+                    },
+                    "CompressionFormat": "UNCOMPRESSED",
+                    "EncryptionConfiguration": {
+                        "NoEncryptionConfig": "NoEncryption"
+                    },
+                    "CloudWatchLoggingOptions": {
+                        "Enabled": true,
+                        "LogGroupName": "/aws/kinesisfirehose/dataops-dev-firehose",
+                        "LogStreamName": "S3Delivery"
+                    },
+                    "ProcessingConfiguration": {
+                        "Enabled": false,
+                        "Processors": []
+                    },
+                    "S3BackupMode": "Disabled",
+                    "DataFormatConversionConfiguration": {
+                        "Enabled": false
+                    },
+                    "FileExtension": "",
+                    "CustomTimeZone": "UTC"
+                }
+            }
+        ],
+        "HasMoreDestinations": false
+    }
+}
