@@ -431,3 +431,46 @@ exclusivamente en un entorno de laboratorio confiable.
 
 Se debe mantener LocalStack en ejecucion durante las
 pruebas para evitar la perdida de los recursos emulados.
+
+
+---
+
+## Evolución del proyecto - Pre-entrega 2
+
+La arquitectura se amplió incorporando una plataforma
+de ingesta de datos en tiempo real.
+
+### Nuevos componentes
+
+- Kinesis Data Streams con dos shards y configuración KMS.
+- Amazon Data Firehose con almacenamiento en S3.
+- Rol IAM exclusivo para Firehose.
+- Alarmas y registros operativos de CloudWatch.
+- Productor Python con Boto3.
+- Reintentos selectivos y backoff exponencial.
+- Conciliación de datos.
+- Pruebas unitarias automatizadas.
+
+### Resultados de la prueba de integración
+
+| Indicador | Resultado |
+|---|---:|
+| Eventos enviados | 100 |
+| Eventos recuperados de S3 | 100 |
+| Faltantes | 0 |
+| Duplicados | 0 |
+| Completitud | 100% |
+| Pruebas unitarias exitosas | 4/4 |
+
+### Documentación
+
+[Consultar la documentación completa de la segunda entrega](docs/pre-entrega-2/README.md)
+
+Las secciones anteriores corresponden al checkpoint original.
+
+Durante la segunda entrega se actualizó Docker Compose
+para fijar la versión de LocalStack, limitar la exposición
+del puerto 4566 a localhost y configurar persistencia.
+
+Las limitaciones observadas en dicha persistencia
+se documentan en la segunda entrega.

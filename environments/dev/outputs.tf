@@ -37,3 +37,38 @@ output "data_bucket_name" {
   description = "Nombre del bucket S3 de datos"
   value       = aws_s3_bucket.data.id
 }
+
+output "kinesis_stream_name" {
+  description = "Nombre del Kinesis Data Stream de DEV"
+  value       = module.kinesis.stream_name
+}
+
+output "kinesis_stream_arn" {
+  description = "ARN del Kinesis Data Stream de DEV"
+  value       = module.kinesis.stream_arn
+}
+
+output "kinesis_shard_count" {
+  description = "Cantidad de shards del stream"
+  value       = module.kinesis.shard_count
+}
+
+output "firehose_role_arn" {
+  description = "ARN del rol IAM de Firehose en DEV"
+  value       = module.kinesis.firehose_role_arn
+}
+
+output "firehose_name" {
+  description = "Nombre del Delivery Stream de DEV"
+  value       = module.kinesis.firehose_name
+}
+
+output "firehose_arn" {
+  description = "ARN del Delivery Stream de DEV"
+  value       = module.kinesis.firehose_arn
+}
+
+output "kinesis_cloudwatch_alarm_names" {
+  description = "Alarmas CloudWatch de Kinesis en DEV"
+  value       = module.kinesis.cloudwatch_alarm_names
+}

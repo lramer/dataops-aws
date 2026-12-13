@@ -1,9 +1,14 @@
 services:
   localstack:
-    image: localstack/localstack
-    ports: ["4566:4566"]
+    image: localstack/localstack:2026.11.1
+    ports: ["127.0.0.1:4566:4566"]
     environment:
       - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN}
+      - PERSISTENCE=1
+      - SNAPSHOT_SAVE_STRATEGY=ON_REQUEST
+      - SNAPSHOT_LOAD_STRATEGY=ON_STARTUP
+    volumes:
+      - ./localstack-data:/var/lib/localstack
 
   postgres:
     image: postgres:16
