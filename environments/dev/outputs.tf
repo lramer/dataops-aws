@@ -37,3 +37,18 @@ output "data_bucket_name" {
   description = "Nombre del bucket S3 de datos"
   value       = aws_s3_bucket.data.id
 }
+
+output "kinesis_stream_name" {
+  description = "Nombre del Kinesis Data Stream de DEV"
+  value       = module.kinesis.stream_name
+}
+
+output "kinesis_stream_arn" {
+  description = "ARN del Kinesis Data Stream de DEV"
+  value       = module.kinesis.stream_arn
+}
+
+output "kinesis_shard_count" {
+  description = "Cantidad de shards del stream"
+  value       = module.kinesis.shard_count
+}

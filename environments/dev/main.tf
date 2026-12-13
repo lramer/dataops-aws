@@ -58,3 +58,12 @@ resource "aws_s3_bucket_versioning" "data" {
     status = "Enabled"
   }
 }
+module "kinesis" {
+  source = "../../modules/kinesis"
+
+  environment      = var.environment
+  project_name     = "dataops"
+  shard_count      = 2
+  retention_period = 24
+  kms_key_id       = "alias/aws/kinesis"
+}
