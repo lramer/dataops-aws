@@ -67,3 +67,8 @@ output "firehose_arn" {
   description = "ARN del Delivery Stream de DEV"
   value       = module.kinesis.firehose_arn
 }
+
+output "kinesis_cloudwatch_alarm_names" {
+  description = "Alarmas CloudWatch de Kinesis en DEV"
+  value       = module.kinesis.cloudwatch_alarm_names
+}
