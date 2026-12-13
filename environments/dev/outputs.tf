@@ -52,3 +52,18 @@ output "kinesis_shard_count" {
   description = "Cantidad de shards del stream"
   value       = module.kinesis.shard_count
 }
+
+output "firehose_role_arn" {
+  description = "ARN del rol IAM de Firehose en DEV"
+  value       = module.kinesis.firehose_role_arn
+}
+
+output "firehose_name" {
+  description = "Nombre del Delivery Stream de DEV"
+  value       = module.kinesis.firehose_name
+}
+
+output "firehose_arn" {
+  description = "ARN del Delivery Stream de DEV"
+  value       = module.kinesis.firehose_arn
+}

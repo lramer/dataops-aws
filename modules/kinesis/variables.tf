@@ -32,3 +32,32 @@ variable "kms_key_id" {
   type        = string
   default     = "alias/aws/kinesis"
 }
+
+variable "data_bucket_arn" {
+  description = "ARN del bucket S3 de destino"
+  type        = string
+}
+
+variable "ingestion_prefix" {
+  description = "Prefijo S3 para los eventos de ingesta"
+  type        = string
+  default     = "ingesta/"
+}
+
+variable "error_prefix" {
+  description = "Prefijo S3 para registros con errores"
+  type        = string
+  default     = "errores/"
+}
+
+variable "buffering_size" {
+  description = "Tamano del buffer de Firehose en MB"
+  type        = number
+  default     = 5
+}
+
+variable "buffering_interval" {
+  description = "Intervalo de buffering en segundos"
+  type        = number
+  default     = 60
+}

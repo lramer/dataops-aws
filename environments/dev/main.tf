@@ -66,4 +66,8 @@ module "kinesis" {
   shard_count      = 2
   retention_period = 24
   kms_key_id       = "alias/aws/kinesis"
+
+  data_bucket_arn  = aws_s3_bucket.data.arn
+  ingestion_prefix = "ingesta/"
+  error_prefix     = "errores/"
 }
